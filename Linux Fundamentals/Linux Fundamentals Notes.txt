@@ -1,0 +1,132 @@
+##Notes for the HTB Linux Fundamentals Module and subsequent labs. 
+
+PROMPT
+## $ in command prompt means user, changes to # when logged in as root
+## Special characters such as \d can be added to the config file for the comand line to add more detail to the starting prompt
+
+GETTING HELP
+## man (tool name) commands generates the manual for the tool with useful commands
+## (tool name) --help command generates the list of useful commands and their meaning for the specified tool, alternative to use -h 
+## apropos (keyword) command can be used to search the manual page for a specified keyword
+## https://explainshell.com/ a good resource to use to explain long shell commands further.
+
+SYSTEM INFORMATION
+##Mini Lab Activitiy: Attempt to SSH into the target machine to gather valuble system info.
+##I will begin by trying to SSH into the machine with the given information
+ssh (username)@(IP Address)
+##check the hostname of the machine once connected
+hostname
+##Check the current user of the machine 
+whoami
+##Expand upon the whoami command by checking the id
+id
+##Become familiar with the uname command by opening the manual
+man uname
+##Obtain the name of the machine to get the first flag using the uname command uname -m
+uname -m
+##Next flag is to find the path of the home directory for the current user
+##Start by finding the current working directory, observing the ~ means I am in the home directory already
+pwd
+##Result: Currently in the home directory 
+##Next flag is to find the path to the user's mail directory
+##Change to the var directory to look for the mail directory
+cd /var
+ls
+##Observe the presence of the mail directory 
+cd mail 
+pwd 
+##Next flag is to obtain the current shell name for the user
+##Observing that this is a parrot OS machine, it is safe to assume that the machine uses bin bash or bin/bash
+##Change directory back to home 
+cd ~
+##Next flag is to find the kernel release installed on the system
+##Back to using the uname command with the -r modifier for the kernel release version
+uname -r 
+##Last flag is to find the name of the network interface that MTU is set to 1500 on the machine
+##Using the ifconfig command to view the current connected interfaces to the machine
+ifconfig
+
+NAVIGATION
+##Using the ls -l command to display additional information about files and directories
+##Use the ls -la command to list all files of a directory including hidden files
+##Use cd - to return to previous directory 
+##Use cd . (x however many directories) to move up the chain of directories
+##Use CTRL + L to clean the terminal window
+##NAVIGATION Activitiy
+##Start by SSHing into the machine using the given username and target IP address 
+ssh (username)@(target IP)
+##First flag is to obtain the name of the hidden history file in the home directory
+##Observing the ~ means I am currently in the home directory, I will use the ls -la command to list all the files in the home directory
+ls -la 
+##The last flag is to find the index number of the sudoers file in the /etc directory
+##I will use the ls -l (directory) command to gather the detailed information of the directory
+ls -l /etc/sudoers 
+##Result: This does not show the index number of the directory, so now I must research the proper command to display the index number (-i)
+ls -i /etc/sudoers
+
+WORKING WITH FILES AND DIRECTORIES
+##mkdir -p command to make a parent directory Ex: mkdir -p Parent/sibling/dog/cat
+##Use tree command to look at the directory structure
+##Use mv command to move and rename files and directories Ex: mv cat.txt dog.txt Ex2: mv cat.txt dog.txt Parent/
+##WORKING WITH FILES AND DIRECTORIES Activitiy
+##Start by sshing into the target machine with the provided information
+ssh (user)@(target IP)
+##Flag:What is the name of the last modified file in the /var/backups directory
+ls -l (file path) (Note the file with the most recent date)
+##Flag: What is the inode number of the shadow.bak file in the /var/backups directory
+ls -i (filepath with included filename)
+
+EDITING FILES: 
+##/etc/passwd directory contains important information about users, very juicy for pentesters
+##/etc/shadow directory contains password hashes now
+## vimtutor command can be used to gain familiarity with Vim
+
+FIND FILES AND DIRECTORIES
+##Use the which command to find the path to files or link Ex: which python (returns path of python file)
+##Use the find command to find files and use other commands to filter out results 
+##To use the locate command, start by updating the local database with sudo updatedb, next use the locate command Ex: locate *.conf (to locate all config files)
+##FIND FILES AND DIRECTORIES Activitiy
+##Start by sshing into the target machine with the provided information
+ssh (username)@(target IP)
+##First Flag: What is the name of the config file that has been created after 2020-03-03 and is smaller than 28k but larger than 25k?
+find / -type f -name *.conf -size +25k -size -28k -newermt 2020-03-03 -exec ls -al {} \; 2>/dev/null
+##Second Flag: How many files exist on the system that have the ".bak" extension?
+find / -type f -name *.bak -exec ls -al {} \; 2>/dev/null | wc -l
+##Final Flag: Submit the full path of the "xxd" binary.
+which xxd
+
+FILE DISCRIPTORS AND REDIRECTIONS
+##By default there are only 3 file descriptors: STDIN - 0 (input), STDOUT - 1 (output), STDERR - 2 (error)
+## >> command means to append (add to the end of the file)
+##Activitiy: 
+##Start by sshing into the target machine with the given information
+ssh (username)@(target IP)
+##First Flag: How many files exist on the system that have the ".log" file extension?
+find / -type f -name *.log -exec ls -al {} \; 2>/dev/null | wc -l
+##Final Flag: How many total packages are installed on the target system?
+apt list --installed | wc -l
+
+FILTER CONTENTS
+##The more command opens at the beginning of the file, while less starts at the end. Ex: cat text.txt | more (shows the first lines)
+##Additionally the head and tail commands do the same thing, but show the first/ last 10 lines. Can also specify the lines Ex: head 5 text.txt shows the first five lines of the file
+##The sort command can be used to sort the contents of the file alphabetically. Ex: cat text.txt | sort
+##The grep command can be used to filter specified results. Ex: cat text.txt | grep "/bin/bash"
+##Grep can also be used to filter out results using the false command. Ex: cat text.txt | grep -v "false\|nologin"
+##Filter Contents Activitiy:
+##start by sshing into the target machine with the given information
+ssh (username)@(target IP)
+##First Flag: How many services are listening on the target system on all interfaces? (Not on localhost and IPv4 only)
+netstat -lnp4 | grep LISTEN (note the amount of services excluding the IPs with 127.xx)
+##Second Flag: Determine what user the ProFTPd server is running under. Submit the username as the answer.
+ps aux | grep proftpd (ps to show the proccesses and aux to show the auxillary proccesses)
+##Final Flag: Use cURL from your Pwnbox (not the target machine) to obtain the source code of the "https://www.inlanefreight.com" website and filter all unique paths (https://www.inlanefreight.com/directory" or "/another/directory") of that domain. Submit the number of these paths as the answer.
+##Start by just using curl on the URL given 
+curl (URL)
+##Expand upon the search by filtering for inlane
+curl (url) | grep inlane
+##Observe the spacing after some of the directories and attempt to replace them with a new line
+curl (url) | grep inlane | tr " " "\n"
+##Now that the lines are broken up and easier to read, I will attempt to search for unique lines
+curl (url) | grep inlane | tr " " "\n" | sort -u
+##Now that the output is more readable and displaying unique lines, I will attempt to only display lines containing src and href for the html code to display the paths
+curl (url) | grep inlane | tr " " "\n" | sort -u | grep -E 'src|href' | wc -l

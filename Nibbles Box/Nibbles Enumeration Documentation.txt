@@ -1,0 +1,5 @@
+In this lab I used nmap to scan a target IP address with a default enumeration script to detect the type and version of the web server. 
+ 
+##Start by running a nmap scan of the target IP with default enum. script (-sC) and version detection script (-sV)
+nmap (target IP) -sC -sV
+##Result: scan reveals open ports 22 and 80 TCP as well as the type and version of the web server (Apache 2.4.18 running on Ubuntu)  
